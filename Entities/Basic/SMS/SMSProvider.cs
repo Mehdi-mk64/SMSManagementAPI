@@ -19,6 +19,7 @@ namespace Entities.Basic.SMS
         public string Title { get; set; }
         public string UserName { get; set; }
         public string Password { get; set; }
+        public string APIKey { get; set; }
         public string DomainName { get; set; }
         public string PhonSender { get; set; }
         public string MethodSendUrl { get; set; }

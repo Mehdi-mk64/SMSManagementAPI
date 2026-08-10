@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Entities.Basic.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,7 +17,11 @@ namespace Entities.Basic.Personel
         [Required(ErrorMessage = "وارد کردن عنوان الزامی است")]
         [StringLength(50)]
         public string Title { get; set; }
-        
+
+
+
+        public ICollection<AccesseGroup> Group_AccesseGroup { get; set; }
+
         public ICollection<PersonGroup> Group_PersonGroup { get; set; }
         #endregion
 

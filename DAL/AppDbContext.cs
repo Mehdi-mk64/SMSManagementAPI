@@ -1,6 +1,9 @@
 ﻿using Entities.Basic.Facilities;
 using Entities.Basic.Personel;
+using Entities.Basic.Security;
 using Entities.Basic.SMS;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -10,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace DAL
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
     {
 
         #region DbSet
@@ -18,6 +21,7 @@ namespace DAL
         public DbSet<Entities.Basic.Personel.Gender> Genders { get; set; }
         public DbSet<Entities.Basic.Personel.Group>  Groups { get; set; }
         public DbSet<Entities.Basic.Personel.PersonGroup> PersonelGroup { get; set; }
+        public DbSet<Entities.Basic.Security.AccesseGroup> AccesseGroup { get; set; }
         public DbSet<Entities.Basic.Personel.Person> Person { get; set; }
         public DbSet<Entities.Basic.Personel.PersonPost> PersonPosts { get; set; }
         public DbSet<Entities.Basic.Personel.PersonUnit> PersonUnits { get; set; }
@@ -30,6 +34,7 @@ namespace DAL
         public DbSet<Entities.Basic.SMS.SendImportance> SendImportances { get; set; }
         public DbSet<Entities.Basic.SMS.SendStatus> SendStatus { get; set; }
         public DbSet<Entities.Basic.SMS.SMSProvider> SMSProviders { get; set; }
+        public DbSet<Entities.Basic.SMS.MessageSendPhone> MessageSendPhone { get; set; }
 
         public DbSet<Entities.Basic.Facilities.InsertDataLog> InsertDataLogs { get; set; }
 
@@ -38,7 +43,7 @@ namespace DAL
         public DbSet<Entities.Basic.ViewModel.ViewModelMessage> ViewModelMessages  { get; set; }
 
 
-        public DbSet<Entities.Basic.SMS.GSMSender> GSMSenders { get; set; }
+       
 
 
 
@@ -63,13 +68,14 @@ namespace DAL
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            
             optionsBuilder.UseSqlServer(Common.Utilities.ConfigManager.Instance.GetConnectionString());
             base.OnConfiguring(optionsBuilder);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-
+            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfiguration(new Gender.GenderConfiguration());
             modelBuilder.ApplyConfiguration(new Group.GroupConfiguration());
             modelBuilder.ApplyConfiguration(new Person.PersonConfiguration());
@@ -77,6 +83,7 @@ namespace DAL
             modelBuilder.ApplyConfiguration(new Post.PostConfiguration());
             modelBuilder.ApplyConfiguration(new Unit.UnitConfiguration());
             modelBuilder.ApplyConfiguration(new PersonGroup.PersonGroupConfiguration());
+            modelBuilder.ApplyConfiguration(new AccesseGroup.AccesseGroupConfiguration());
             modelBuilder.ApplyConfiguration(new PersonUnit.PersonUnitConfiguration());
             modelBuilder.ApplyConfiguration(new PersonPost.PersonPostConfiguration());
 
@@ -86,10 +93,14 @@ namespace DAL
             modelBuilder.ApplyConfiguration(new SendImportance.SendImportanceConfiguration());
             modelBuilder.ApplyConfiguration(new SendStatus.SendStatusConfiguration());
             modelBuilder.ApplyConfiguration(new SMSProvider.SMSProviderConfiguration());
-            modelBuilder.ApplyConfiguration(new GSMSender.SMSProviderConfiguration());
+            modelBuilder.ApplyConfiguration(new MessageSendPhone.MessageSendPhoneConfiguration());
 
             modelBuilder.ApplyConfiguration(new InsertDataLog.InsertDataLogConfiguration());
             modelBuilder.ApplyConfiguration(new ViewList.ViewListConfiguration());
+
+            modelBuilder.ApplyConfiguration(new ApplicationUserConfiguration());
+
+
 
             #region DataSeeding
 

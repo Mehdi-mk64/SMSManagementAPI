@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 
 namespace SMSAPI.Controller.SMS
 {
-    public class GSMSenderController : ApiControllerBase<GSMSender>
-    {
-        public GSMSenderController(IRepository<GSMSender> repository) : base(repository)
-        {
-        }
-    }
+    //public class GSMSenderController : ApiControllerBase<GSMSender>
+    //{
+    //    public GSMSenderController(IRepository<GSMSender> repository) : base(repository)
+    //    {
+    //    }
+    //}
 }

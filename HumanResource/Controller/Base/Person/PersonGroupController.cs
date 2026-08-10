@@ -1,9 +1,11 @@
 ﻿using DAL.Repository;
+using Entities.Base;
 using Entities.Basic.Personel;
-using SystemManagment.Controller.Base;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using SystemManagment.Controller.Base;
 
 namespace SMSAPI.Controller.Person
 {
@@ -12,5 +14,6 @@ namespace SMSAPI.Controller.Person
         public PersonGroupController(IRepository<PersonGroup> repository) : base(repository)
         {
         }
+
     }
 }

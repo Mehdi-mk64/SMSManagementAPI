@@ -38,10 +38,7 @@ namespace DAL.Repository
 
         #region Async Methods
 
-        public virtual ValueTask<TEntity> GetByIdAsync(CancellationToken cancellationToken, params object[] ids)
-        {
-            return Entities.FindAsync(ids, cancellationToken);
-        }
+        #region Add
 
         public virtual async Task AddAsync(TEntity entity, CancellationToken cancellationToken, bool saveNow = true)
         {
@@ -59,6 +56,39 @@ namespace DAL.Repository
                 await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
+
+        public virtual async Task AddAsync<T>(T entity, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entity, nameof(entity));
+
+            await DbContext.Set<T>().AddAsync(entity, cancellationToken).ConfigureAwait(false);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+        }
+
+        public virtual async Task AddRangeAsync<T>(IEnumerable<T> entities, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entities, nameof(entities));
+
+            await DbContext.Set<T>().AddRangeAsync(entities, cancellationToken).ConfigureAwait(false);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+
+        #endregion
+
+
+
+
+        #region Update
         public virtual async Task UpdateAsync(TEntity entity, CancellationToken cancellationToken, bool saveNow = true)
         {
             Assert.NotNull(entity, nameof(entity));
@@ -76,6 +106,38 @@ namespace DAL.Repository
                 await DbContext.SaveChangesAsync(cancellationToken);
         }
 
+        public virtual async Task UpdateAsync<T>(T entity, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entity, nameof(entity));
+
+            DbContext.Set<T>().Update(entity);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        public virtual async Task UpdateRangeAsync<T>(IEnumerable<T> entities, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entities, nameof(entities));
+
+            DbContext.Set<T>().UpdateRange(entities);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+        }
+
+
+        #endregion
+
+
+
+        #region Delete
+
         public virtual async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken, bool saveNow = true)
         {
             Assert.NotNull(entity, nameof(entity));
@@ -92,14 +154,73 @@ namespace DAL.Repository
                 await DbContext.SaveChangesAsync(cancellationToken);
         }
 
+
+        public virtual async Task DeleteAsync<T>(T entity, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entity, nameof(entity));
+
+            DbContext.Set<T>().Remove(entity);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        public virtual async Task DeleteRangeAsync<T>(IEnumerable<T> entities, CancellationToken cancellationToken, bool saveNow = true) where T : class
+        {
+            Assert.NotNull(entities, nameof(entities));
+
+            DbContext.Set<T>().RemoveRange(entities);
+
+            if (saveNow)
+            {
+                await DbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+
         #endregion
+
+
+
+        #region GetID
+
+        public virtual ValueTask<TEntity> GetByIdAsync(CancellationToken cancellationToken, params object[] ids)
+        {
+            return Entities.FindAsync(ids, cancellationToken);
+        }
+
+
+        public virtual ValueTask<T> GetByIdAsync<T>(CancellationToken cancellationToken, params object[] ids) where T : class
+        {
+            return DbContext.Set<T>().FindAsync(ids, cancellationToken);
+        }
+
+        #endregion
+
+
+
+
+        public IQueryable<T> TableOf<T>() where T : class
+        {
+            return DbContext.Set<T>();
+        }
+
+        public IQueryable<T> TableNoTrackingOf<T>() where T : class
+        {
+            return DbContext.Set<T>().AsNoTracking();
+        }
+
+        #endregion
+
+
+
 
         #region Sync Methods
 
-        public virtual TEntity GetById(params object[] ids)
-        {
-            return Entities.Find(ids);
-        }
+
+
+        #region Add
 
         public virtual void Add(TEntity entity, bool saveNow = true)
         {
@@ -116,6 +237,13 @@ namespace DAL.Repository
             if (saveNow)
                 DbContext.SaveChanges();
         }
+
+
+        #endregion
+
+
+        #region Update
+
 
         public virtual void Update(TEntity entity, bool saveNow = true)
         {
@@ -135,6 +263,11 @@ namespace DAL.Repository
                 DbContext.SaveChanges();
         }
 
+        #endregion
+
+
+        #region Delete
+
         public virtual void Delete(TEntity entity, bool saveNow)
         {
             Assert.NotNull(entity, nameof(entity));
@@ -150,6 +283,19 @@ namespace DAL.Repository
             if (saveNow)
                 DbContext.SaveChanges();
         }
+
+        #endregion
+
+
+
+        public virtual TEntity GetById(params object[] ids)
+        {
+            return Entities.Find(ids);
+        }
+
+   
+
+ 
         #endregion
 
         #region Attach & Detach
@@ -210,6 +356,13 @@ namespace DAL.Repository
                 reference.Load();
 
         }
+
+
+
+
+
+
+
 
         #endregion
     }

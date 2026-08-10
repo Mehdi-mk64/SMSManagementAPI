@@ -21,7 +21,7 @@ namespace SystemManagment.Controller.Base
 
         #region Fields
 
-        protected DAL.Repository.IRepository<TEntity> _repository;
+        protected readonly DAL.Repository.IRepository<TEntity> _repository;
 
         #endregion
 

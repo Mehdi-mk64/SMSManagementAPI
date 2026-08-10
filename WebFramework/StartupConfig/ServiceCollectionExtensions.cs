@@ -1,71 +1,62 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Common.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Text;
-
+using System.Threading.Tasks;
 namespace WebFramework.StartupConfig
 {
     public static class ServiceCollectionExtensions
     {
-        public static void AddJWTAuthentication(this IServiceCollection services)
+        public static void AddJWTAuthentication(this IServiceCollection services, IConfiguration configuration)
         {
 
-            services.AddCors(option =>
-            {
-                option.AddDefaultPolicy(
-                    builder =>
-                    {
-                        builder
-                            .AllowAnyOrigin()
-                            .AllowAnyMethod()
-                            .AllowAnyHeader();
-                    });
+            var jwtSettings = configuration .GetSection("JwtSettings") .Get<JwtSettings>();
 
-                option.AddPolicy(name: "AllowOrigin", builder =>
-                {
-                    builder.AllowAnyHeader()
-                    .AllowAnyMethod()
-                    .AllowAnyOrigin();
+            var secretKey = Encoding.UTF8.GetBytes(jwtSettings.SecretKey);
 
-                });
-            });
+            var encryptionKey = Encoding.UTF8.GetBytes(jwtSettings.EncryptionKey);
 
             services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme =JwtBearerDefaults.AuthenticationScheme;
+
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
+            })
+            .AddJwtBearer(options =>
             {
-                var secretkey = Encoding.UTF8.GetBytes("SystemManagment  _SECERET_KEY($)()#");
-                var encryptionKey = Encoding.UTF8.GetBytes("($) _ENCRYPT_KEY");
-
-                var validationParameters = new TokenValidationParameters
-                {
-                    ClockSkew = TimeSpan.Zero, 
-                    RequireSignedTokens = true,
-
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(secretkey),
-
-                    RequireExpirationTime = true,
-                    ValidateLifetime = true,
-
-                    ValidateAudience = true, 
-                    ValidAudience = "Parskhodro",
-
-                    ValidateIssuer = true, 
-                    ValidIssuer = "MyWebsite",
-
-                    TokenDecryptionKey = new SymmetricSecurityKey(encryptionKey)
-                };
-
                 options.RequireHttpsMetadata = false;
                 options.SaveToken = true;
-                options.TokenValidationParameters = validationParameters;
 
+                options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ClockSkew = TimeSpan.Zero,
+
+                        RequireSignedTokens = true,
+
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(secretKey),
+
+                        RequireExpirationTime = true,
+                        ValidateLifetime = true,
+
+                        ValidateAudience = true,
+                        ValidAudience = jwtSettings.Audience,
+
+                        ValidateIssuer = true,
+                        ValidIssuer = jwtSettings.Issuer,
+
+                        TokenDecryptionKey =new SymmetricSecurityKey(encryptionKey)
+                    };
             });
+
         }
+
+            
     }
 }

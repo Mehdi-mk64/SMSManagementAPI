@@ -3,18 +3,36 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace DAL.Migrations
 {
-    public partial class Test : Migration
+    public partial class test3 : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
+                name: "Security");
+
+            migrationBuilder.EnsureSchema(
                 name: "HR");
+
+            migrationBuilder.EnsureSchema(
+                name: "Service");
 
             migrationBuilder.EnsureSchema(
                 name: "SMS");
 
-            migrationBuilder.EnsureSchema(
-                name: "Service");
+            migrationBuilder.CreateTable(
+                name: "AspNetRoles",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoles", x => x.Id);
+                });
 
             migrationBuilder.CreateTable(
                 name: "Gender",
@@ -41,26 +59,6 @@ namespace DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Group", x => x.ID);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "GSMSender",
-                schema: "SMS",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Title = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Password = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ApiUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhonSender = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    MethodName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    GetwayName = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GSMSender", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
@@ -114,6 +112,7 @@ namespace DAL.Migrations
                     Title = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     UserName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Password = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    APIKey = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DomainName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PhonSender = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     MethodSendUrl = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -188,6 +187,27 @@ namespace DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AspNetRoleClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RoleId = table.Column<int>(type: "int", nullable: false),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoleClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Person",
                 schema: "HR",
                 columns: table => new
@@ -235,6 +255,41 @@ namespace DAL.Migrations
                         principalTable: "ViewList",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ApplicationUser",
+                schema: "Security",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PersonID = table.Column<long>(type: "bigint", nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ApplicationUser", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ApplicationUser_Person_PersonID",
+                        column: x => x.PersonID,
+                        principalSchema: "HR",
+                        principalTable: "Person",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -347,6 +402,124 @@ namespace DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AccesseGroup",
+                schema: "Security",
+                columns: table => new
+                {
+                    ID = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserID = table.Column<int>(type: "int", nullable: false),
+                    GroupID = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AccesseGroup", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_AccesseGroup_Group_ID",
+                        column: x => x.GroupID,
+                        principalSchema: "HR",
+                        principalTable: "Group",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AccesseGroup_User_ID",
+                        column: x => x.UserID,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserClaims",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserClaims", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserClaims_ApplicationUser_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserLogins",
+                columns: table => new
+                {
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProviderKey = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserLogins", x => new { x.LoginProvider, x.ProviderKey });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserLogins_ApplicationUser_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserRoles",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    RoleId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserRoles", x => new { x.UserId, x.RoleId });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_ApplicationUser_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
+                        column: x => x.RoleId,
+                        principalTable: "AspNetRoles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUserTokens",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
+                    table.ForeignKey(
+                        name: "FK_AspNetUserTokens_ApplicationUser_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MessageSend",
                 schema: "SMS",
                 columns: table => new
@@ -357,22 +530,13 @@ namespace DAL.Migrations
                     PhoneNumberID = table.Column<long>(type: "bigint", nullable: false),
                     InsertDateTime = table.Column<DateTime>(type: "DateTime", nullable: false, defaultValueSql: "getdate()"),
                     MaximumTrySendSMS = table.Column<int>(type: "int", nullable: false),
-                    DateSend = table.Column<DateTime>(type: "date", nullable: false, defaultValueSql: "getdate()"),
-                    TimeSend = table.Column<TimeSpan>(type: "time", nullable: false, defaultValueSql: "getdate()"),
                     SmsProviderID = table.Column<int>(type: "int", nullable: true),
-                    GSMSenderID = table.Column<int>(type: "int", nullable: true),
-                    SendImportanceID = table.Column<byte>(type: "tinyint", nullable: false)
+                    SendImportanceID = table.Column<byte>(type: "tinyint", nullable: false),
+                    UserID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MessageSend", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_MessageSend_GSMSender_ID",
-                        column: x => x.GSMSenderID,
-                        principalSchema: "SMS",
-                        principalTable: "GSMSender",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_MessageSend_PhoneNumber_ID",
                         column: x => x.PhoneNumberID,
@@ -394,6 +558,41 @@ namespace DAL.Migrations
                         principalTable: "SMSProvider",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MessageSend_User_ID",
+                        column: x => x.UserID,
+                        principalSchema: "Security",
+                        principalTable: "ApplicationUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MessageSendPhone",
+                schema: "SMS",
+                columns: table => new
+                {
+                    ID = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PhoneNumberID = table.Column<long>(type: "bigint", nullable: false),
+                    MessageSendID = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MessageSendPhone", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_MessageSendPhone_MessageSendID_ID",
+                        column: x => x.MessageSendID,
+                        principalSchema: "SMS",
+                        principalTable: "MessageSend",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_MessageSendPhone_PhoneNumber_ID",
+                        column: x => x.PhoneNumberID,
+                        principalSchema: "HR",
+                        principalTable: "PhonNumbers",
+                        principalColumn: "ID");
                 });
 
             migrationBuilder.CreateTable(
@@ -403,22 +602,22 @@ namespace DAL.Migrations
                 {
                     ID = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    MessageSendID = table.Column<long>(type: "bigint", nullable: false),
-                    ActionDateTime = table.Column<DateTime>(type: "DateTime", nullable: false),
+                    MessageSendPhoneID = table.Column<long>(type: "bigint", nullable: false),
+                    DateAction = table.Column<DateTime>(type: "date", nullable: false, defaultValueSql: "getdate()"),
+                    TimeAction = table.Column<TimeSpan>(type: "time", nullable: false, defaultValueSql: "getdate()"),
                     SendStatusID = table.Column<byte>(type: "tinyint", nullable: false),
                     StatusCodeReturn = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsComplete = table.Column<bool>(type: "bit", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SendActive = table.Column<bool>(type: "bit", nullable: false)
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MessageLog", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_MessageLog_MessageSend_ID",
-                        column: x => x.MessageSendID,
+                        name: "FK_MessageLog_MessageSendPhone_ID",
+                        column: x => x.MessageSendPhoneID,
                         principalSchema: "SMS",
-                        principalTable: "MessageSend",
+                        principalTable: "MessageSendPhone",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -472,6 +671,67 @@ namespace DAL.Migrations
                 values: new object[] { 1L, "ناشتاس", (byte)2, true, "ناشناس", "0" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_AccesseGroup_GroupID",
+                schema: "Security",
+                table: "AccesseGroup",
+                column: "GroupID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AccesseGroup_UserID_GroupID",
+                schema: "Security",
+                table: "AccesseGroup",
+                columns: new[] { "UserID", "GroupID" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "EmailIndex",
+                schema: "Security",
+                table: "ApplicationUser",
+                column: "NormalizedEmail");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ApplicationUser_PersonID",
+                schema: "Security",
+                table: "ApplicationUser",
+                column: "PersonID",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UserNameIndex",
+                schema: "Security",
+                table: "ApplicationUser",
+                column: "NormalizedUserName",
+                unique: true,
+                filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetRoleClaims_RoleId",
+                table: "AspNetRoleClaims",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                table: "AspNetRoles",
+                column: "NormalizedName",
+                unique: true,
+                filter: "[NormalizedName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserClaims_UserId",
+                table: "AspNetUserClaims",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserLogins_UserId",
+                table: "AspNetUserLogins",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetUserRoles_RoleId",
+                table: "AspNetUserRoles",
+                column: "RoleId");
+
+            migrationBuilder.CreateIndex(
                 name: "UK_Gender_Title",
                 schema: "HR",
                 table: "Gender",
@@ -486,51 +746,22 @@ namespace DAL.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UK_GsmSender_GetwayName",
-                schema: "SMS",
-                table: "GSMSender",
-                column: "GetwayName",
-                unique: true,
-                filter: "[GetwayName] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "UK_GsmSender_PhonSender",
-                schema: "SMS",
-                table: "GSMSender",
-                column: "PhonSender",
-                unique: true,
-                filter: "[PhonSender] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "UK_GsmSender_Title",
-                schema: "SMS",
-                table: "GSMSender",
-                column: "Title",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "IX_InsertDataLog_ViewListID",
                 schema: "Service",
                 table: "InsertDataLog",
                 column: "ViewListID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MessageLog_MessageSendID",
+                name: "IX_MessageLog_MessageSendPhoneID",
                 schema: "SMS",
                 table: "MessageLog",
-                column: "MessageSendID");
+                column: "MessageSendPhoneID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MessageLog_SendStatusID",
                 schema: "SMS",
                 table: "MessageLog",
                 column: "SendStatusID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MessageSend_GSMSenderID",
-                schema: "SMS",
-                table: "MessageSend",
-                column: "GSMSenderID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MessageSend_PhoneNumberID",
@@ -549,6 +780,24 @@ namespace DAL.Migrations
                 schema: "SMS",
                 table: "MessageSend",
                 column: "SmsProviderID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MessageSend_UserID",
+                schema: "SMS",
+                table: "MessageSend",
+                column: "UserID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MessageSendPhone_MessageSendID",
+                schema: "SMS",
+                table: "MessageSendPhone",
+                column: "MessageSendID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MessageSendPhone_PhoneNumberID",
+                schema: "SMS",
+                table: "MessageSendPhone",
+                column: "PhoneNumberID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Person_GenderID",
@@ -682,6 +931,25 @@ namespace DAL.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "AccesseGroup",
+                schema: "Security");
+
+            migrationBuilder.DropTable(
+                name: "AspNetRoleClaims");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserClaims");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserLogins");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserRoles");
+
+            migrationBuilder.DropTable(
+                name: "AspNetUserTokens");
+
+            migrationBuilder.DropTable(
                 name: "InsertDataLog",
                 schema: "Service");
 
@@ -705,11 +973,14 @@ namespace DAL.Migrations
                 name: "ViewModelMessages");
 
             migrationBuilder.DropTable(
+                name: "AspNetRoles");
+
+            migrationBuilder.DropTable(
                 name: "ViewList",
                 schema: "Service");
 
             migrationBuilder.DropTable(
-                name: "MessageSend",
+                name: "MessageSendPhone",
                 schema: "SMS");
 
             migrationBuilder.DropTable(
@@ -729,7 +1000,7 @@ namespace DAL.Migrations
                 schema: "HR");
 
             migrationBuilder.DropTable(
-                name: "GSMSender",
+                name: "MessageSend",
                 schema: "SMS");
 
             migrationBuilder.DropTable(
@@ -743,6 +1014,10 @@ namespace DAL.Migrations
             migrationBuilder.DropTable(
                 name: "SMSProvider",
                 schema: "SMS");
+
+            migrationBuilder.DropTable(
+                name: "ApplicationUser",
+                schema: "Security");
 
             migrationBuilder.DropTable(
                 name: "Person",

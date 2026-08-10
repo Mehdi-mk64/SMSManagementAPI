@@ -1,5 +1,10 @@
+using Common.Security;
+using Entities.Basic.Security;
+using Entities.Basic.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.Extensions.Configuration;
@@ -33,6 +38,16 @@ namespace SystemManagment
         {
 
             services.AddDbContext<DAL.AppDbContext>(ServiceLifetime.Transient);
+
+            services.AddIdentity<ApplicationUser, IdentityRole<int>>()
+                .AddEntityFrameworkStores<DAL.AppDbContext>()
+                .AddDefaultTokenProviders();
+
+
+            services.Configure<JwtSettings>( Configuration.GetSection("JwtSettings"));
+            
+            services.AddJWTAuthentication(Configuration);
+
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.Personel.Gender>), typeof(DAL.Repository.Basic.Personal.GenderRepository));
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.Personel.Group>), typeof(DAL.Repository.Basic.Personal.GroupRepository));
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.Personel.Person>), typeof(DAL.Repository.Basic.Personal.PersonRepository));
@@ -48,16 +63,14 @@ namespace SystemManagment
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.SMS.SendImportance>), typeof(DAL.Repository.Basic.SMS.SendImportanceRepository));
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.SMS.SendStatus>), typeof(DAL.Repository.Basic.SMS.SendStatusRepository));
             services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.SMS.SMSProvider>), typeof(DAL.Repository.Basic.SMS.SendProviderRepository));
-            services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.SMS.GSMSender>), typeof(DAL.Repository.Basic.SMS.GSMSenderRepository));
-
-
+           // services.AddScoped(typeof(DAL.Repository.IRepository<Entities.Basic.SMS.GSMSender>), typeof(DAL.Repository.Basic.SMS.GSMSenderRepository));
 
 
             services.AddControllersWithViews()
                     .AddNewtonsoftJson(options =>
                      options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
 
-            services.AddJWTAuthentication();
+       
             services.AddJobSchedule();
 
             //services.AddMvc(options =>
