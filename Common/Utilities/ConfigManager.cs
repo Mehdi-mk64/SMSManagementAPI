@@ -35,7 +35,7 @@ namespace Common.Utilities
 
         #region Constructors
 
-        private ConfigManager()
+        public ConfigManager()
         {
             ConfigurationBuilder configurationBuilder = new ConfigurationBuilder();
             _configuration = configurationBuilder.SetBasePath(System.IO.Directory.GetCurrentDirectory())

@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Entities.Basic.SMS;
+using Entities.Basic.Security;
 
 namespace Entities.Basic.Personel
 {
@@ -46,6 +47,8 @@ namespace Entities.Basic.Personel
 
         public ICollection<PhonNumbers> Person_PhoneNumbers { get; set; }
         public ICollection<PersonGroup> Person_PersonGroup { get; set; }
+
+       
         #endregion
 
         #region Configuration

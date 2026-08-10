@@ -330,55 +330,6 @@ namespace DAL.Migrations
                     b.ToTable("Unit", "HR");
                 });
 
-            modelBuilder.Entity("Entities.Basic.SMS.GSMSender", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("ApiUrl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GetwayName")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("MethodName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhonSender")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("UserName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("GetwayName")
-                        .IsUnique()
-                        .HasDatabaseName("UK_GsmSender_GetwayName")
-                        .HasFilter("[GetwayName] IS NOT NULL");
-
-                    b.HasIndex("PhonSender")
-                        .IsUnique()
-                        .HasDatabaseName("UK_GsmSender_PhonSender")
-                        .HasFilter("[PhonSender] IS NOT NULL");
-
-                    b.HasIndex("Title")
-                        .IsUnique()
-                        .HasDatabaseName("UK_GsmSender_Title");
-
-                    b.ToTable("GSMSender", "SMS");
-                });
-
             modelBuilder.Entity("Entities.Basic.SMS.MessageLog", b =>
                 {
                     b.Property<long>("ID")
@@ -386,8 +337,10 @@ namespace DAL.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<DateTime>("ActionDateTime")
-                        .HasColumnType("DateTime");
+                    b.Property<DateTime>("DateAction")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("date")
+                        .HasDefaultValueSql("getdate()");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -395,11 +348,8 @@ namespace DAL.Migrations
                     b.Property<bool>("IsComplete")
                         .HasColumnType("bit");
 
-                    b.Property<long>("MessageSendID")
+                    b.Property<long>("MessageSendPhoneID")
                         .HasColumnType("bigint");
-
-                    b.Property<bool>("SendActive")
-                        .HasColumnType("bit");
 
                     b.Property<byte>("SendStatusID")
                         .HasColumnType("tinyint");
@@ -407,9 +357,14 @@ namespace DAL.Migrations
                     b.Property<string>("StatusCodeReturn")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<TimeSpan>("TimeAction")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("time")
+                        .HasDefaultValueSql("getdate()");
+
                     b.HasKey("ID");
 
-                    b.HasIndex("MessageSendID");
+                    b.HasIndex("MessageSendPhoneID");
 
                     b.HasIndex("SendStatusID");
 
@@ -423,14 +378,6 @@ namespace DAL.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<DateTime>("DateSend")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("date")
-                        .HasDefaultValueSql("getdate()");
-
-                    b.Property<int?>("GSMSenderID")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("InsertDateTime")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("DateTime")
@@ -443,7 +390,7 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<long>("PhoneNumberID")
+                    b.Property<long?>("PhonNumbersID")
                         .HasColumnType("bigint");
 
                     b.Property<byte>("SendImportanceID")
@@ -452,22 +399,42 @@ namespace DAL.Migrations
                     b.Property<int?>("SmsProviderID")
                         .HasColumnType("int");
 
-                    b.Property<TimeSpan>("TimeSend")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("time")
-                        .HasDefaultValueSql("getdate()");
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
 
                     b.HasKey("ID");
 
-                    b.HasIndex("GSMSenderID");
-
-                    b.HasIndex("PhoneNumberID");
+                    b.HasIndex("PhonNumbersID");
 
                     b.HasIndex("SendImportanceID");
 
                     b.HasIndex("SmsProviderID");
 
+                    b.HasIndex("UserID");
+
                     b.ToTable("MessageSend", "SMS");
+                });
+
+            modelBuilder.Entity("Entities.Basic.SMS.MessageSendPhone", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("MessageSendID")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PhoneNumberID")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("MessageSendID");
+
+                    b.HasIndex("PhoneNumberID");
+
+                    b.ToTable("MessageSendPhone", "SMS");
                 });
 
             modelBuilder.Entity("Entities.Basic.SMS.SMSProvider", b =>
@@ -476,6 +443,9 @@ namespace DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("APIKey")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DomainName")
                         .HasColumnType("nvarchar(max)");
@@ -598,6 +568,102 @@ namespace DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Entities.Basic.Security.AccesseGroup", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("GroupID")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("GroupID");
+
+                    b.HasIndex("UserID", "GroupID")
+                        .IsUnique();
+
+                    b.ToTable("AccesseGroup", "Security");
+                });
+
+            modelBuilder.Entity("Entities.Basic.Security.ApplicationUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("PersonID")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("PersonID")
+                        .IsUnique();
+
+                    b.ToTable("ApplicationUser", "Security");
+                });
+
             modelBuilder.Entity("Entities.Basic.ViewModel.ViewModelMessage", b =>
                 {
                     b.Property<long>("ID")
@@ -650,6 +716,136 @@ namespace DAL.Migrations
                     b.HasKey("ID");
 
                     b.ToTable("ViewModelMessages");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens");
                 });
 
             modelBuilder.Entity("Entities.Basic.Facilities.InsertDataLog", b =>
@@ -762,10 +958,10 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Entities.Basic.SMS.MessageLog", b =>
                 {
-                    b.HasOne("Entities.Basic.SMS.MessageSend", "MessageLog_MessageSend")
-                        .WithMany("MessageSend_MessageLog")
-                        .HasForeignKey("MessageSendID")
-                        .HasConstraintName("FK_MessageLog_MessageSend_ID")
+                    b.HasOne("Entities.Basic.SMS.MessageSendPhone", "MessageLog_MessageSendPhone")
+                        .WithMany("MessageSendPhone_MessageLog")
+                        .HasForeignKey("MessageSendPhoneID")
+                        .HasConstraintName("FK_MessageLog_MessageSendPhone_ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -776,24 +972,16 @@ namespace DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("MessageLog_MessageSend");
+                    b.Navigation("MessageLog_MessageSendPhone");
 
                     b.Navigation("MessageLog_SendStatus");
                 });
 
             modelBuilder.Entity("Entities.Basic.SMS.MessageSend", b =>
                 {
-                    b.HasOne("Entities.Basic.SMS.GSMSender", "MessageSend_GSMSender")
-                        .WithMany("GSMSender_MessageSend")
-                        .HasForeignKey("GSMSenderID")
-                        .HasConstraintName("FK_MessageSend_GSMSender_ID");
-
-                    b.HasOne("Entities.Basic.Personel.PhonNumbers", "PhoneNummber")
+                    b.HasOne("Entities.Basic.Personel.PhonNumbers", null)
                         .WithMany("MessageSend_PhoneNumer")
-                        .HasForeignKey("PhoneNumberID")
-                        .HasConstraintName("FK_MessageSend_PhoneNumber_ID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PhonNumbersID");
 
                     b.HasOne("Entities.Basic.SMS.SendImportance", "MessageSend_SendImportance")
                         .WithMany("SendImportance_MessageSend")
@@ -807,13 +995,122 @@ namespace DAL.Migrations
                         .HasForeignKey("SmsProviderID")
                         .HasConstraintName("FK_MessageSend_SMSProvider_ID");
 
-                    b.Navigation("MessageSend_GSMSender");
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", "MessageSend_ApplicationUser")
+                        .WithMany("ApplicationUser_MessageSend")
+                        .HasForeignKey("UserID")
+                        .HasConstraintName("FK_MessageSend_User_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MessageSend_ApplicationUser");
 
                     b.Navigation("MessageSend_SendImportance");
 
                     b.Navigation("MessageSend_SmsProvider");
+                });
 
-                    b.Navigation("PhoneNummber");
+            modelBuilder.Entity("Entities.Basic.SMS.MessageSendPhone", b =>
+                {
+                    b.HasOne("Entities.Basic.SMS.MessageSend", "MessageSendPhone_MessageSend")
+                        .WithMany("MessageSend_MessageSendPhone")
+                        .HasForeignKey("MessageSendID")
+                        .HasConstraintName("FK_MessageSendPhone_MessageSendID_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Basic.Personel.PhonNumbers", "MessageSendPhone_PhonNumbers")
+                        .WithMany("PhonNumbers_MessageSendPhone")
+                        .HasForeignKey("PhoneNumberID")
+                        .HasConstraintName("FK_MessageSendPhone_PhoneNumber_ID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("MessageSendPhone_MessageSend");
+
+                    b.Navigation("MessageSendPhone_PhonNumbers");
+                });
+
+            modelBuilder.Entity("Entities.Basic.Security.AccesseGroup", b =>
+                {
+                    b.HasOne("Entities.Basic.Personel.Group", "AccesseGroup_Group")
+                        .WithMany("Group_AccesseGroup")
+                        .HasForeignKey("GroupID")
+                        .HasConstraintName("FK_AccesseGroup_Group_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", "AccesseGroup_ApplicationUser")
+                        .WithMany("ApplicationUser_AccesseGroup")
+                        .HasForeignKey("UserID")
+                        .HasConstraintName("FK_AccesseGroup_User_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AccesseGroup_ApplicationUser");
+
+                    b.Navigation("AccesseGroup_Group");
+                });
+
+            modelBuilder.Entity("Entities.Basic.Security.ApplicationUser", b =>
+                {
+                    b.HasOne("Entities.Basic.Personel.Person", "Person")
+                        .WithOne()
+                        .HasForeignKey("Entities.Basic.Security.ApplicationUser", "PersonID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Person");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("Entities.Basic.Security.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Entities.Basic.Facilities.ViewList", b =>
@@ -828,6 +1125,8 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Entities.Basic.Personel.Group", b =>
                 {
+                    b.Navigation("Group_AccesseGroup");
+
                     b.Navigation("Group_PersonGroup");
                 });
 
@@ -845,6 +1144,8 @@ namespace DAL.Migrations
             modelBuilder.Entity("Entities.Basic.Personel.PhonNumbers", b =>
                 {
                     b.Navigation("MessageSend_PhoneNumer");
+
+                    b.Navigation("PhonNumbers_MessageSendPhone");
                 });
 
             modelBuilder.Entity("Entities.Basic.Personel.Post", b =>
@@ -859,14 +1160,14 @@ namespace DAL.Migrations
                     b.Navigation("Unit_PersonUnit");
                 });
 
-            modelBuilder.Entity("Entities.Basic.SMS.GSMSender", b =>
-                {
-                    b.Navigation("GSMSender_MessageSend");
-                });
-
             modelBuilder.Entity("Entities.Basic.SMS.MessageSend", b =>
                 {
-                    b.Navigation("MessageSend_MessageLog");
+                    b.Navigation("MessageSend_MessageSendPhone");
+                });
+
+            modelBuilder.Entity("Entities.Basic.SMS.MessageSendPhone", b =>
+                {
+                    b.Navigation("MessageSendPhone_MessageLog");
                 });
 
             modelBuilder.Entity("Entities.Basic.SMS.SMSProvider", b =>
@@ -882,6 +1183,13 @@ namespace DAL.Migrations
             modelBuilder.Entity("Entities.Basic.SMS.SendStatus", b =>
                 {
                     b.Navigation("SendStatus_MessageLog");
+                });
+
+            modelBuilder.Entity("Entities.Basic.Security.ApplicationUser", b =>
+                {
+                    b.Navigation("ApplicationUser_AccesseGroup");
+
+                    b.Navigation("ApplicationUser_MessageSend");
                 });
 #pragma warning restore 612, 618
         }

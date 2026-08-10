@@ -4,6 +4,7 @@
     <TargetFramework>net5.0</TargetFramework>
     <AssemblyName>SystemManagment</AssemblyName>
     <RootNamespace>SystemManagment</RootNamespace>
+    <UserSecretsId>cb91fe69-c7f2-48ef-ba58-ccdbf55b998d</UserSecretsId>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

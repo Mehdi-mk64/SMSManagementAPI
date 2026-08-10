@@ -21,6 +21,10 @@ namespace Entities.Basic.Personel
         public Person Phone_Person { get; set; }
         #endregion
         public ICollection<MessageSend> MessageSend_PhoneNumer { get; set; }
+
+
+        public ICollection<MessageSendPhone> PhonNumbers_MessageSendPhone { get; set; }
+
         #region Configuration
 
         public class PhonNumbersConfiguration : IEntityTypeConfiguration<PhonNumbers>

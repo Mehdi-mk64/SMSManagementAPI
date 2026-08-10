@@ -12,5 +12,22 @@ namespace SMSAPI.Controller.Person
         public UnitController(IRepository<Unit> repository) : base(repository)
         {
         }
+
+        [NonAction]
+        public override Task<IActionResult> Create(Unit instance, CancellationToken cancellationToken)
+        {      
+            return base.Create(instance, cancellationToken);
+        }
+
+
+        [HttpPost]
+        [Route("AddWithParent")]
+        public async Task<IActionResult> AddWithParent( Unit model, int? parentUnitID, CancellationToken cancellationToken)
+        {
+            model.ParentUnitID = parentUnitID;
+            await _repository.AddAsync(model, cancellationToken);
+
+            return Ok(model);
+        }
     }
 }
