@@ -29,6 +29,8 @@ LINQ
 
 Projektarchitektur:
 Die Lösung ist in mehrere Projekte aufgeteilt, um die verschiedenen Aufgaben der Anwendung zu trennen.
+
+```text
 SMSManagementAPI
 │
 ├── Common
@@ -52,6 +54,7 @@ SMSManagementAPI
 │
 └── HumanResource
     └── ASP.NET Core-Anwendung und API-Endpunkte
+```
 
 
 Diese Architektur trennt Datenzugriff, Anwendungsservices, Domänenmodelle und Web-Infrastruktur. Dadurch ist die Anwendung leichter zu pflegen und zu erweitern.
